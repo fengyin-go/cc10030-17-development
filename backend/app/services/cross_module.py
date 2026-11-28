@@ -332,6 +332,10 @@ CROSS_CHAINS = {
         "description": "租船合约签认→船舶可创建新航次→合约到期后禁止",
         "checks": [charter_active_for_vessel],
     },
+    "charter_to_reschedule": {
+        "description": "承租方续租换约/代理交接→改期授权回执权限归属核对→已签认航次凭回执推迟离港",
+        "checks": [],
+    },
     "crew_cert_to_shift": {
         "description": "船员证书到期/过期→该船员不能排入新航次",
         "checks": [crew_cert_valid_for_shift],

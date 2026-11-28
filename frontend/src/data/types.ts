@@ -8,6 +8,20 @@ export type EntryRow = {
   [field: string]: string | number | boolean
 }
 
+export type ActionField = {
+  name: string
+  label: string
+  required?: boolean
+  placeholder?: string
+  defaultValue?: string
+}
+
+export type ActionForm = {
+  values: ActionField[]
+  // 是否需要填写办理人：受控核对改期权限归属时使用。
+  operator?: boolean
+}
+
 export type ModuleMeta = {
   key: string
   name: string
@@ -17,6 +31,8 @@ export type ModuleMeta = {
   statuses: string[]
   actions: string[]
   actionTargets: Record<string, string>
+  // 需要补充参数的领域动作：键为动作名，值为表单字段。
+  actionForms?: Record<string, ActionForm>
   metrics: string[]
 }
 

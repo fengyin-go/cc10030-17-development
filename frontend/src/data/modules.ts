@@ -28,11 +28,20 @@ export const MODULES: ModuleMeta[] = [
     key: "voyage",
     name: "航次编排",
     entity: "航次",
-    desc: "航运调度员在航次编排中核对船舶编号和计划离港，由船长执行签认航次。",
-    fields: ["船舶编号", "航线编号", "计划离港", "计划到港", "实际离港", "实际到港", "航次状态", "备注说明"],
+    desc: "航运调度员在航次编排中核对船舶编号和计划离港，由船长执行签认航次；推迟离港须凭仍关联本航次的改期授权回执，并由受权办理人办理。",
+    fields: ["航次编号", "船舶编号", "航线编号", "计划离港", "计划到港", "实际离港", "实际到港", "航次状态", "当前承租方", "改期回执", "备注说明"],
     statuses: ["草稿", "待签认", "已签认", "已完成"],
     actions: ["签认航次", "推迟离港", "标记完成"],
     actionTargets: {"签认航次": "已签认", "推迟离港": "待签认", "标记完成": "已完成"},
+    actionForms: {
+      "推迟离港": {
+        operator: true,
+        values: [
+          { name: "回执编号", label: "改期授权回执编号", required: true, placeholder: "如 RA-V16-002" },
+          { name: "新离港时间", label: "新的计划离港", required: true, placeholder: "如 2026-12-09" },
+        ],
+      },
+    },
     metrics: ["航次总数", "待签认航次", "已完成航次"],
   },
   {
@@ -138,12 +147,70 @@ export const MODULES: ModuleMeta[] = [
     key: "charter",
     name: "租船合约",
     entity: "合约单",
-    desc: "航运调度员在租船合约中核对租用船舶和承租方，由船长执行签认合约。",
-    fields: ["租用船舶", "承租方", "日租金", "起租日期", "退租日期", "航区限制", "合约状态", "备注说明"],
+    desc: "航运调度员在租船合约中核对租用船舶和承租方，由船长执行签认合约；续租换约切换承租方、代理交接转接临时改期权限，并由承租方签发改期授权回执。",
+    fields: ["租用船舶", "承租方", "日租金", "起租日期", "退租日期", "航区限制", "合约状态", "原承租方", "临时代理", "换约时刻", "备注说明"],
     statuses: ["草稿", "待签认", "已签认", "已终止"],
-    actions: ["签认合约", "调整条款", "终止合约"],
-    actionTargets: {"签认合约": "已签认", "调整条款": "待签认", "终止合约": "已终止"},
+    actions: ["签认合约", "调整条款", "续租换约", "代理交接", "签发改期授权", "终止合约"],
+    actionTargets: {"签认合约": "已签认", "调整条款": "待签认", "终止合约": "已终止", "续租换约": "已签认", "代理交接": "已签认", "签发改期授权": "已签认"},
+    actionForms: {
+      "续租换约": {
+        operator: true,
+        values: [
+          { name: "新承租方", label: "新承租方", required: true },
+          { name: "换约时刻", label: "换约时刻", placeholder: "留空取当前时刻" },
+          { name: "日租金", label: "新日租金" },
+          { name: "航区限制", label: "新航区限制" },
+        ],
+      },
+      "代理交接": {
+        operator: true,
+        values: [
+          { name: "新代理", label: "临时代理（接续办理人）", required: true },
+          { name: "航次编号", label: "限定航次", placeholder: "留空则交接该船全部已签认航次" },
+        ],
+      },
+      "签发改期授权": {
+        operator: true,
+        values: [
+          { name: "航次编号", label: "航次编号", required: true, placeholder: "如 V16" },
+          { name: "办理人", label: "授权办理人", required: true, placeholder: "如 甲 / 乙" },
+          { name: "改期至", label: "改期至", required: true, placeholder: "本次唯一允许的离港时间" },
+          { name: "备注说明", label: "授权说明" },
+        ],
+      },
+    },
     metrics: ["合约单总数", "待签认合约", "已终止合约"],
+  },
+  {
+    key: "reschedule_auth",
+    name: "改期授权回执",
+    entity: "回执",
+    desc: "承租方签发的一次性改期授权回执：只覆盖指定已签认航次的一次明确推迟；续租换约或代理交接后，受控核对每张回执的权限归属。",
+    fields: ["回执编号", "航次编号", "承租方", "办理人", "授权类型", "改期至", "授权时刻", "接续方", "备注说明"],
+    statuses: ["待签认", "待使用", "已使用", "未办妥", "已失效"],
+    actions: ["签发改期授权", "转接授权", "撤回授权"],
+    actionTargets: {"签发改期授权": "待使用", "转接授权": "待使用", "撤回授权": "已失效"},
+    actionForms: {
+      "签发改期授权": {
+        operator: true,
+        values: [
+          { name: "改期至", label: "改期至", required: true, placeholder: "本次唯一允许的离港时间" },
+        ],
+      },
+      "转接授权": {
+        operator: true,
+        values: [
+          { name: "新办理人", label: "新办理人", required: true },
+        ],
+      },
+      "撤回授权": {
+        values: [
+          { name: "接续方", label: "接续方", placeholder: "留空则不指定" },
+          { name: "撤回原因", label: "撤回原因" },
+        ],
+      },
+    },
+    metrics: ["回执总数", "待使用回执", "已使用回执"],
   },
   {
     key: "berth",

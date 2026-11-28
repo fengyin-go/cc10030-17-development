@@ -29,3 +29,8 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 领域动作（签发改期授权、续租换约、代理交接、推迟离港等）需要携带参数，
+    # 统一放在 values 里，由领域服务自行解释，路由层不做业务判断。
+    values: dict[str, Any] = Field(default_factory=dict)
+    # 办理人/代理身份，用于受控核对改期权限归属。
+    operator: str | None = None
